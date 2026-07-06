@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foodpanda Full-Stack System — FESE306 Architecture Demo</title>
+    <style>
+        :root {
+            --primary: #d70f64; /* Foodpanda Pink */
+            --primary-dark: #b50c53;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --border: #e0e0e0;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1, h2, h3 { margin: 0; }
+        .badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        .api-box {
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin-bottom: 20px;
+            border-left: 5px solid #0ea5e9;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .api-box input {
+            background: #0f172a;
+            color: #4ade80;
+            border: 1px solid #334155;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+            width: 240px;
+            margin-left: 10px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pattern-tag {
+            background: #e9ecef;
+            color: #495057;
+            font-size: 0.75em;
+            padding: 3px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        label { display: block; margin: 10px 0 5px; font-weight: 600; }
+        select, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .checkbox-group {
+            margin: 15px 0;
+            background: #f1f3f5;
+            padding: 12px;
+            border-radius: 6px;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            font-weight: normal;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+        .checkbox-group input { margin-right: 10px; transform: scale(1.2); }
+        .price-display {
+            background: #fff0f6;
+            border: 1px dashed var(--primary);
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.95em;
+        }
+        .price-total {
+            border-top: 1px solid rgba(0,0,0,0.1);
+            margin-top: 8px;
+            padding-top: 8px;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: var(--primary);
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1em;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        button:hover { background: var(--primary-dark); }
+        button.btn-danger { background: var(--danger); }
+        button.btn-danger:hover { background: #bd2130; }
+        button:disabled { background: #cccccc; cursor: not-allowed; }
+        
+        /* Observer Feed Styles */
+        .feed-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        @media (max-width: 600px) { .feed-columns { grid-template-columns: 1fr; } }
+        .feed-box {
+            background: #f8f9fa;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            min-height: 250px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        .feed-header {
+            font-weight: bold;
+            font-size: 0.9em;
+            text-align: center;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+        .log-item {
+            font-size: 0.85em;
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            animation: fadeIn 0.3s ease-in;
+            line-height: 1.4;
+        }
+        .log-customer { background: #e3f2fd; border-left: 3px solid #2196f3; }
+        .log-restaurant { background: #fff3e0; border-left: 3px solid #ff9800; }
+        .log-rider { background: #e8f5e9; border-left: 3px solid #4caf50; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .status-pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: white;
+        }
+        .status-IDLE { background: #6c757d; }
+        .status-REQUESTED { background: #17a2b8; }
+        .status-PAID { background: var(--success); }
+        .status-FAILED { background: var(--danger); }
+        .status-CANCELLED_REFUNDED { background: var(--warning); color: #333; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>Foodpanda Order & Payment Subsystem</h1>
+        <small>FESE306 — Full-Stack UI + REST API + API Key Authentication</small>
+    </div>
+    <div class="badge">Session 15 Live Demo</div>
+</header>
+
+<div class="api-box">
+    <strong> API Security & Middleware Configuration:</strong><br>
+    <div style="margin-top: 6px;">
+        Target Server: <code>http://localhost:3000/api</code> | 
+        Required Header: <code>x-api-key:</code>
+        <input type="text" id="apiKeyInput" value="panda_secret_key_2026">
+    </div>
+    <small style="color: #94a3b8; display: block; margin-top: 6px;"> Test Security: Change or clear the secret key above to prove that our backend returns HTTP 401 Unauthorized!</small>
+</div>
+
+<div class="grid">
+    <div>
+        <div class="card">
+            <div class="section-title">
+                <h3>1. Order & Dynamic Pricing</h3>
+                <span class="pattern-tag">Decorator Pattern</span>
+            </div>
+            
+            <label for="foodItem">Select Order Package:</label>
+            <select id="foodItem" onchange="updatePriceDisplay()">
+                <option value="15.00">Burger Combo Meal ($15.00)</option>
+                <option value="28.50" selected>Family Pizza Bundle ($28.50)</option>
+                <option value="45.00">Sushi Party Platter ($45.00)</option>
+            </select>
+
+            <div class="checkbox-group">
+                <strong style="font-size: 0.9em; color: #555;">Stackable Price Modifiers:</strong>
+                <label>
+                    <input type="checkbox" id="promoDiscount" onchange="updatePriceDisplay()" checked>
+                    Apply Promo 'SAVE10' (10% Discount)
+                </label>
+                <label>
+                    <input type="checkbox" id="peakSurcharge" onchange="updatePriceDisplay()" checked>
+                    Apply Peak-Hour Rain Surcharge (+$3.50)
+                </label>
+            </div>
+
+            <div class="price-display">
+                <div class="price-row"><span>Base Price:</span><span id="lblBase">$0.00</span></div>
+                <div class="price-row" id="rowPromo" style="color: var(--success); display: none;"><span>Promo Discount (10%):</span><span id="lblPromo">-$0.00</span></div>
+                <div class="price-row" id="rowSurcharge" style="color: var(--danger); display: none;"><span>Rain Surcharge:</span><span id="lblSurcharge">+$0.00</span></div>
+                <div class="price-total price-row"><span>Final Total:</span><span id="lblTotal">$0.00</span></div>
+            </div>
+
+            <div class="section-title" style="margin-top: 25px;">
+                <h3>2. Payment Strategy</h3>
+                <span class="pattern-tag">Strategy + Factory</span>
+            </div>
+
+            <label for="paymentMethod">Select Payment Method:</label>
+            <select id="paymentMethod" onchange="toggleWalletInput()">
+                <option value="CREDIT_CARD">Credit Card (External Gateway)</option>
+                <option value="WALLET">PandaPay e-Wallet</option>
+                <option value="COD">Cash on Delivery (COD)</option>
+            </select>
+
+            <div id="walletBalanceContainer" style="display: none; margin-top: 10px;">
+                <label for="walletBalance">Current e-Wallet Balance ($):</label>
+                <input type="number" id="walletBalance" value="50.00" step="1.00">
+                <small style="color: #666;">Try setting a balance lower than the total to test failure states!</small>
+            </div>
+
+            <button id="btnPay" onclick="executeSecuredOrder()"> Send Secured Order & Pay via API</button>
+            <button id="btnCancel" class="btn-danger" onclick="cancelSecuredOrder()" disabled> Cancel Order & Refund via API</button>
+        </div>
+    </div>
+
+    <div>
+        <div class="card">
+            <div class="section-title">
+                <h3>3. Real-Time Event Dispatcher</h3>
+                <span class="pattern-tag">Observer + Singleton</span>
+            </div>
+            
+            <div style="margin-bottom: 10px;">
+                <strong>Current Backend Order State: </strong>
+                <span id="orderStatusPill" class="status-pill status-IDLE">IDLE</span>
+            </div>
+            <p style="font-size: 0.85em; color: #666; margin-top: 0;">
+                When your HTTP request hits port 3000, our Node.js backend processes the patterns and broadcasts notifications to all three client channels simultaneously.
+            </p>
+
+            <div class="feed-columns">
+                <div class="feed-box">
+                    <div class="feed-header" style="color: #1976d2;">📱 Customer App</div>
+                    <div id="feedCustomer">
+                        <div class="log-item log-customer"><small style="color:#888;">[System]</small><br>Ready for new order...</div>
+                    </div>
+                </div>
+                <div class="feed-box">
+                    <div class="feed-header" style="color: #f57c00;">🍳 Restaurant Dashboard</div>
+                    <div id="feedRestaurant">
+                        <div class="log-item log-restaurant"><small style="color:#888;">[System]</small><br>Kitchen on standby...</div>
+                    </div>
+                </div>
+                <div class="feed-box">
+                    <div class="feed-header" style="color: #388e3c;">🛵 Delivery Rider App</div>
+                    <div id="feedRider">
+                        <div class="log-item log-rider"><small style="color:#888;">[System]</small><br>Rider queue ready...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentOrderId = null;
+    let currentTotal = 0;
+
+    // 1. DYNAMIC PRICE DISPLAY CALCULATOR (Decorator UI Visualization)
+    function updatePriceDisplay() {
+        let base = parseFloat(document.getElementById("foodItem").value);
+        let total = base;
+        
+        let promoChecked = document.getElementById("promoDiscount").checked;
+        let surchargeChecked = document.getElementById("peakSurcharge").checked;
+
+        document.getElementById("lblBase").innerText = `$${base.toFixed(2)}`;
+        
+        if (promoChecked) {
+            let discountVal = base * 0.10;
+            total -= discountVal;
+            document.getElementById("lblPromo").innerText = `-$${discountVal.toFixed(2)}`;
+            document.getElementById("rowPromo").style.display = "flex";
+        } else {
+            document.getElementById("rowPromo").style.display = "none";
+        }
+
+        if (surchargeChecked) {
+            total += 3.50;
+            document.getElementById("lblSurcharge").innerText = `+$3.50`;
+            document.getElementById("rowSurcharge").style.display = "flex";
+        } else {
+            document.getElementById("rowSurcharge").style.display = "none";
+        }
+
+        currentTotal = total;
+        document.getElementById("lblTotal").innerText = `$${total.toFixed(2)}`;
+    }
+
+    function toggleWalletInput() {
+        let method = document.getElementById("paymentMethod").value;
+        document.getElementById("walletBalanceContainer").style.display = (method === "WALLET") ? "block" : "none";
+    }
+
+    function updateStatusPill(status) {
+        const pill = document.getElementById("orderStatusPill");
+        pill.className = `status-pill status-${status}`;
+        pill.innerText = status;
+    }
+
+    function logFeed(elementId, message, className) {
+        const feed = document.getElementById(elementId);
+        const item = document.createElement("div");
+        item.className = `log-item ${className}`;
+        item.innerHTML = `<small style="color:#888;">[${new Date().toLocaleTimeString()}]</small><br>${message}`;
+        feed.prepend(item);
+    }
+
+    // 2. FULL-STACK SECURED API CALLS (Talks to Express Server on Port 3000)
+    async function executeSecuredOrder() {
+        const apiKey = document.getElementById("apiKeyInput").value;
+        const basePrice = parseFloat(document.getElementById("foodItem").value);
+        const promoCode = document.getElementById("promoDiscount").checked ? "SAVE10" : "";
+        const rainSurcharge = document.getElementById("peakSurcharge").checked;
+        const paymentMethod = document.getElementById("paymentMethod").value;
+        const walletBalance = parseFloat(document.getElementById("walletBalance").value);
+
+        logFeed("feedCustomer", " Sending POST /api/order to backend server...", "log-customer");
+
+        try {
+            // STEP 1: CREATE ORDER ON BACKEND
+            const orderRes = await fetch("/api/order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+                body: JSON.stringify({ itemId: "Meal Package", basePrice, promoCode, rainSurcharge })
+            });
+
+            // Handle API Key Rejection
+            if (orderRes.status === 401) {
+                updateStatusPill("FAILED");
+                logFeed("feedCustomer", " HTTP 401 Unauthorized! Invalid API Key. Backend blocked the request.", "log-customer");
+                alert(" SECURITY BLOCK: The server rejected your request because the x-api-key is incorrect!");
+                return;
+            }
+
+            const orderData = await orderRes.json();
+            currentOrderId = orderData.orderId;
+            updateStatusPill("REQUESTED");
+            logFeed("feedCustomer", ` Order Created: #${currentOrderId} ($${orderData.totalAmount.toFixed(2)}). Authorizing payment...`, "log-customer");
+
+            // STEP 2: PROCESS PAYMENT ON BACKEND
+            const payRes = await fetch("/api/pay", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+                body: JSON.stringify({ orderId: currentOrderId, paymentMethod, walletBalance })
+            });
+
+            const payData = await payRes.json();
+            
+            if (payRes.ok) {
+                updateStatusPill("PAID");
+                
+                // Deduct wallet balance in UI if wallet was used
+                if (paymentMethod === "WALLET") {
+                    document.getElementById("walletBalance").value = (walletBalance - orderData.totalAmount).toFixed(2);
+                }
+
+                // Simulate Observer Pattern dispatch to all 3 UI columns!
+                logFeed("feedCustomer", ` Payment Successful! Order #${currentOrderId} is confirmed.`, "log-customer");
+                logFeed("feedRestaurant", ` New PAID Order #${currentOrderId} ($${orderData.totalAmount.toFixed(2)}). Start cooking!`, "log-restaurant");
+                logFeed("feedRider", ` Order #${currentOrderId} ready for pickup assignment. Route assigned.`, "log-rider");
+                
+                document.getElementById("btnPay").disabled = true;
+                document.getElementById("btnCancel").disabled = false;
+            } else {
+                updateStatusPill("FAILED");
+                logFeed("feedCustomer", ` Payment Declined: ${payData.error}`, "log-customer");
+            }
+
+        } catch (err) {
+            updateStatusPill("FAILED");
+            logFeed("feedCustomer", " Network Error: Make sure your Node.js server is running in the terminal!", "log-customer");
+        }
+    }
+
+    async function cancelSecuredOrder() {
+        const apiKey = document.getElementById("apiKeyInput").value;
+        logFeed("feedCustomer", ` Requesting cancellation for #${currentOrderId}...`, "log-customer");
+        
+        try {
+            const res = await fetch("/api/cancel", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-api-key": apiKey },
+                body: JSON.stringify({ orderId: currentOrderId })
+            });
+
+            const data = await res.json();
+            updateStatusPill("CANCELLED_REFUNDED");
+            
+            // Refund wallet balance in UI if applicable
+            if (document.getElementById("paymentMethod").value === "WALLET") {
+                let currentBal = parseFloat(document.getElementById("walletBalance").value);
+                document.getElementById("walletBalance").value = (currentBal + currentTotal).toFixed(2);
+            }
+
+            // Broadcast cancellation to all 3 Observers
+            logFeed("feedCustomer", ` Order #${currentOrderId} cancelled. Refund of $${currentTotal.toFixed(2)} processed.`, "log-customer");
+            logFeed("feedRestaurant", ` STOP COOKING: Order #${currentOrderId} was cancelled by customer.`, "log-restaurant");
+            logFeed("feedRider", ` Assignment #${currentOrderId} cancelled. Returning to standby queue.`, "log-rider");
+            
+            document.getElementById("btnPay").disabled = false;
+            document.getElementById("btnCancel").disabled = true;
+        } catch (err) {
+            logFeed("feedCustomer", " Error processing refund with server.", "log-customer");
+        }
+    }
+
+    // Initialize UI on page load
+    updatePriceDisplay();
+</script>
+</body>
+</html>

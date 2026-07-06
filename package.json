@@ -1,0 +1,13 @@
+{
+  "name": "foodpanda-fullstack-demo",
+  "version": "1.0.0",
+  "description": "FESE306 Session 15 Deliverable - Full-Stack REST API with Design Patterns & API Key",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}
