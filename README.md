@@ -7,3 +7,5 @@ This repository contains the executable full-stack prototype for the **Foodpanda
 2. Open your terminal in this directory and run:
    ```bash
    docker compose up --build
+   Next time
+   Docker compose up

@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Foodpanda Full-Stack System — FESE306 Architecture Demo</title>
+    <title>Foodpanda Order & Payment Subsystem — Architecture Demo</title>
     <style>
         :root {
-            --primary: #d70f64; /* Foodpanda Pink */
+            --primary: #d70f64;
             --primary-dark: #b50c53;
             --bg: #f8f9fa;
             --card-bg: #ffffff;
@@ -42,27 +42,6 @@
             font-size: 0.85em;
             font-weight: bold;
         }
-        .api-box {
-            background: #1e293b;
-            color: #38bdf8;
-            padding: 15px 20px;
-            border-radius: 8px;
-            font-family: monospace;
-            margin-bottom: 20px;
-            border-left: 5px solid #0ea5e9;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        .api-box input {
-            background: #0f172a;
-            color: #4ade80;
-            border: 1px solid #334155;
-            padding: 6px 10px;
-            border-radius: 4px;
-            font-family: monospace;
-            font-weight: bold;
-            width: 240px;
-            margin-left: 10px;
-        }
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -95,7 +74,7 @@
             font-weight: bold;
         }
         label { display: block; margin: 10px 0 5px; font-weight: 600; }
-        select, input[type="text"], input[type="number"] {
+        select, input[type="number"] {
             width: 100%;
             padding: 10px;
             border: 1px solid var(--border);
@@ -156,7 +135,6 @@
         button.btn-danger:hover { background: #bd2130; }
         button:disabled { background: #cccccc; cursor: not-allowed; }
         
-        /* Observer Feed Styles */
         .feed-columns {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -217,20 +195,10 @@
 <header>
     <div>
         <h1>Foodpanda Order & Payment Subsystem</h1>
-        <small>FESE306 — Full-Stack UI + REST API + API Key Authentication</small>
+        <small>Software Modeling & Design — Architecture Prototype</small>
     </div>
-    <div class="badge">Session 15 Live Demo</div>
+    <div class="badge">Live Demo</div>
 </header>
-
-<div class="api-box">
-    <strong> API Security & Middleware Configuration:</strong><br>
-    <div style="margin-top: 6px;">
-        Target Server: <code>http://localhost:3000/api</code> | 
-        Required Header: <code>x-api-key:</code>
-        <input type="text" id="apiKeyInput" value="panda_secret_key_2026">
-    </div>
-    <small style="color: #94a3b8; display: block; margin-top: 6px;"> Test Security: Change or clear the secret key above to prove that our backend returns HTTP 401 Unauthorized!</small>
-</div>
 
 <div class="grid">
     <div>
@@ -284,8 +252,8 @@
                 <small style="color: #666;">Try setting a balance lower than the total to test failure states!</small>
             </div>
 
-            <button id="btnPay" onclick="executeSecuredOrder()"> Send Secured Order & Pay via API</button>
-            <button id="btnCancel" class="btn-danger" onclick="cancelSecuredOrder()" disabled> Cancel Order & Refund via API</button>
+            <button id="btnPay" onclick="executeOrder()">Place Order & Pay Now</button>
+            <button id="btnCancel" class="btn-danger" onclick="cancelOrder()" disabled>Cancel Order & Process Refund</button>
         </div>
     </div>
 
@@ -297,28 +265,28 @@
             </div>
             
             <div style="margin-bottom: 10px;">
-                <strong>Current Backend Order State: </strong>
+                <strong>Current Order State: </strong>
                 <span id="orderStatusPill" class="status-pill status-IDLE">IDLE</span>
             </div>
             <p style="font-size: 0.85em; color: #666; margin-top: 0;">
-                When your HTTP request hits port 3000, our Node.js backend processes the patterns and broadcasts notifications to all three client channels simultaneously.
+                When the Order Subject changes state, it immediately notifies all subscribed domain observers simultaneously.
             </p>
 
             <div class="feed-columns">
                 <div class="feed-box">
-                    <div class="feed-header" style="color: #1976d2;">📱 Customer App</div>
+                    <div class="feed-header" style="color: #1976d2;"> Customer App</div>
                     <div id="feedCustomer">
                         <div class="log-item log-customer"><small style="color:#888;">[System]</small><br>Ready for new order...</div>
                     </div>
                 </div>
                 <div class="feed-box">
-                    <div class="feed-header" style="color: #f57c00;">🍳 Restaurant Dashboard</div>
+                    <div class="feed-header" style="color: #f57c00;"> Restaurant Dashboard</div>
                     <div id="feedRestaurant">
                         <div class="log-item log-restaurant"><small style="color:#888;">[System]</small><br>Kitchen on standby...</div>
                     </div>
                 </div>
                 <div class="feed-box">
-                    <div class="feed-header" style="color: #388e3c;">🛵 Delivery Rider App</div>
+                    <div class="feed-header" style="color: #388e3c;"> Delivery Rider App</div>
                     <div id="feedRider">
                         <div class="log-item log-rider"><small style="color:#888;">[System]</small><br>Rider queue ready...</div>
                     </div>
@@ -332,7 +300,7 @@
     let currentOrderId = null;
     let currentTotal = 0;
 
-    // 1. DYNAMIC PRICE DISPLAY CALCULATOR (Decorator UI Visualization)
+    // 1. DYNAMIC PRICE CALCULATOR (Decorator UI Visualization)
     function updatePriceDisplay() {
         let base = parseFloat(document.getElementById("foodItem").value);
         let total = base;
@@ -382,103 +350,58 @@
         feed.prepend(item);
     }
 
-    // 2. FULL-STACK SECURED API CALLS (Talks to Express Server on Port 3000)
-    async function executeSecuredOrder() {
-        const apiKey = document.getElementById("apiKeyInput").value;
-        const basePrice = parseFloat(document.getElementById("foodItem").value);
-        const promoCode = document.getElementById("promoDiscount").checked ? "SAVE10" : "";
-        const rainSurcharge = document.getElementById("peakSurcharge").checked;
+    // 2. IN-MEMORY PATTERN SIMULATION (No backend required)
+    function executeOrder() {
+        currentOrderId = "FP-" + Math.floor(1000 + Math.random() * 9000);
         const paymentMethod = document.getElementById("paymentMethod").value;
         const walletBalance = parseFloat(document.getElementById("walletBalance").value);
 
-        logFeed("feedCustomer", " Sending POST /api/order to backend server...", "log-customer");
+        updateStatusPill("REQUESTED");
+        logFeed("feedCustomer", ` Order Created: #${currentOrderId} ($${currentTotal.toFixed(2)}). Authorizing payment...`, "log-customer");
 
-        try {
-            // STEP 1: CREATE ORDER ON BACKEND
-            const orderRes = await fetch("/api/order", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-api-key": apiKey },
-                body: JSON.stringify({ itemId: "Meal Package", basePrice, promoCode, rainSurcharge })
-            });
-
-            // Handle API Key Rejection
-            if (orderRes.status === 401) {
-                updateStatusPill("FAILED");
-                logFeed("feedCustomer", " HTTP 401 Unauthorized! Invalid API Key. Backend blocked the request.", "log-customer");
-                alert(" SECURITY BLOCK: The server rejected your request because the x-api-key is incorrect!");
-                return;
+        // Simulate payment logic
+        let success = true;
+        if (paymentMethod === "WALLET") {
+            if (walletBalance >= currentTotal) {
+                document.getElementById("walletBalance").value = (walletBalance - currentTotal).toFixed(2);
+            } else {
+                success = false;
             }
+        }
 
-            const orderData = await orderRes.json();
-            currentOrderId = orderData.orderId;
-            updateStatusPill("REQUESTED");
-            logFeed("feedCustomer", ` Order Created: #${currentOrderId} ($${orderData.totalAmount.toFixed(2)}). Authorizing payment...`, "log-customer");
-
-            // STEP 2: PROCESS PAYMENT ON BACKEND
-            const payRes = await fetch("/api/pay", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-api-key": apiKey },
-                body: JSON.stringify({ orderId: currentOrderId, paymentMethod, walletBalance })
-            });
-
-            const payData = await payRes.json();
-            
-            if (payRes.ok) {
+        setTimeout(() => {
+            if (success) {
                 updateStatusPill("PAID");
                 
-                // Deduct wallet balance in UI if wallet was used
-                if (paymentMethod === "WALLET") {
-                    document.getElementById("walletBalance").value = (walletBalance - orderData.totalAmount).toFixed(2);
-                }
-
-                // Simulate Observer Pattern dispatch to all 3 UI columns!
+                // Observer Pattern dispatch to all 3 UI columns
                 logFeed("feedCustomer", ` Payment Successful! Order #${currentOrderId} is confirmed.`, "log-customer");
-                logFeed("feedRestaurant", ` New PAID Order #${currentOrderId} ($${orderData.totalAmount.toFixed(2)}). Start cooking!`, "log-restaurant");
+                logFeed("feedRestaurant", ` New PAID Order #${currentOrderId} ($${currentTotal.toFixed(2)}). Start cooking!`, "log-restaurant");
                 logFeed("feedRider", ` Order #${currentOrderId} ready for pickup assignment. Route assigned.`, "log-rider");
                 
                 document.getElementById("btnPay").disabled = true;
                 document.getElementById("btnCancel").disabled = false;
             } else {
                 updateStatusPill("FAILED");
-                logFeed("feedCustomer", ` Payment Declined: ${payData.error}`, "log-customer");
+                logFeed("feedCustomer", ` Payment Declined: Insufficient e-Wallet funds!`, "log-customer");
             }
-
-        } catch (err) {
-            updateStatusPill("FAILED");
-            logFeed("feedCustomer", " Network Error: Make sure your Node.js server is running in the terminal!", "log-customer");
-        }
+        }, 300);
     }
 
-    async function cancelSecuredOrder() {
-        const apiKey = document.getElementById("apiKeyInput").value;
-        logFeed("feedCustomer", ` Requesting cancellation for #${currentOrderId}...`, "log-customer");
+    function cancelOrder() {
+        updateStatusPill("CANCELLED_REFUNDED");
         
-        try {
-            const res = await fetch("/api/cancel", {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-api-key": apiKey },
-                body: JSON.stringify({ orderId: currentOrderId })
-            });
-
-            const data = await res.json();
-            updateStatusPill("CANCELLED_REFUNDED");
-            
-            // Refund wallet balance in UI if applicable
-            if (document.getElementById("paymentMethod").value === "WALLET") {
-                let currentBal = parseFloat(document.getElementById("walletBalance").value);
-                document.getElementById("walletBalance").value = (currentBal + currentTotal).toFixed(2);
-            }
-
-            // Broadcast cancellation to all 3 Observers
-            logFeed("feedCustomer", ` Order #${currentOrderId} cancelled. Refund of $${currentTotal.toFixed(2)} processed.`, "log-customer");
-            logFeed("feedRestaurant", ` STOP COOKING: Order #${currentOrderId} was cancelled by customer.`, "log-restaurant");
-            logFeed("feedRider", ` Assignment #${currentOrderId} cancelled. Returning to standby queue.`, "log-rider");
-            
-            document.getElementById("btnPay").disabled = false;
-            document.getElementById("btnCancel").disabled = true;
-        } catch (err) {
-            logFeed("feedCustomer", " Error processing refund with server.", "log-customer");
+        if (document.getElementById("paymentMethod").value === "WALLET") {
+            let currentBal = parseFloat(document.getElementById("walletBalance").value);
+            document.getElementById("walletBalance").value = (currentBal + currentTotal).toFixed(2);
         }
+
+        // Broadcast cancellation to all 3 Observers
+        logFeed("feedCustomer", ` Order #${currentOrderId} cancelled. Refund of $${currentTotal.toFixed(2)} processed.`, "log-customer");
+        logFeed("feedRestaurant", ` STOP COOKING: Order #${currentOrderId} was cancelled by customer.`, "log-restaurant");
+        logFeed("feedRider", ` Assignment #${currentOrderId} cancelled. Returning to standby queue.`, "log-rider");
+        
+        document.getElementById("btnPay").disabled = false;
+        document.getElementById("btnCancel").disabled = true;
     }
 
     // Initialize UI on page load

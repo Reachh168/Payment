@@ -10,14 +10,14 @@ app.use(express.static(__dirname)); // Serves index.html automatically!
 const PORT = 3000;
 
 // ==========================================
-// 🔐 SECURITY: API KEY MIDDLEWARE
+//  SECURITY: API KEY MIDDLEWARE
 // ==========================================
 const VALID_API_KEY = "panda_secret_key_2026";
 
 function requireApiKey(req, res, next) {
     const providedKey = req.headers['x-api-key'];
     if (!providedKey || providedKey !== VALID_API_KEY) {
-        console.log(`   ❌ [Security Block] Unauthorized API Key attempt: "${providedKey || 'None'}"`);
+        console.log(`    [Security Block] Unauthorized API Key attempt: "${providedKey || 'None'}"`);
         return res.status(401).json({ error: "Unauthorized: Invalid or missing x-api-key header" });
     }
     next();
@@ -64,7 +64,7 @@ class Payment { pay(amount) {} refund(amount) {} }
 class CreditCardPayment extends Payment {
     constructor() { super(); this.gateway = PaymentGatewayConnector.getInstance(); }
     pay(amount) { 
-        console.log(`   💳 [Strategy: Credit Card] Authorizing $${amount.toFixed(2)} via ${this.gateway.gatewayName}...`);
+        console.log(`    [Strategy: Credit Card] Authorizing $${amount.toFixed(2)} via ${this.gateway.gatewayName}...`);
         return this.gateway.charge(amount); 
     }
     refund(amount) { return this.gateway.issueRefund(amount); }
@@ -72,7 +72,7 @@ class CreditCardPayment extends Payment {
 class WalletPayment extends Payment {
     constructor(balance = 50.00) { super(); this.balance = balance; }
     pay(amount) {
-        console.log(`   📱 [Strategy: Wallet] Checking balance ($${this.balance.toFixed(2)} available)...`);
+        console.log(`    [Strategy: Wallet] Checking balance ($${this.balance.toFixed(2)} available)...`);
         return this.balance >= amount;
     }
     refund(amount) { return true; }
@@ -89,9 +89,9 @@ class PaymentFactory {
 // ==========================================
 // 4. OBSERVER: Notifications
 // ==========================================
-class CustomerNotifier { update(order) { console.log(`   📱 [Customer Notifier] Order #${order.id} status is now: ${order.status}`); } }
-class RestaurantNotifier { update(order) { if (order.status === "PAID") console.log(`   🍳 [Restaurant Notifier] Order #${order.id} PAID! Kitchen prep started.`); } }
-class RiderNotifier { update(order) { if (order.status === "PAID") console.log(`   🛵 [Rider Notifier] Order #${order.id} ready for pickup assignment.`); } }
+class CustomerNotifier { update(order) { console.log(`    [Customer Notifier] Order #${order.id} status is now: ${order.status}`); } }
+class RestaurantNotifier { update(order) { if (order.status === "PAID") console.log(`    [Restaurant Notifier] Order #${order.id} PAID! Kitchen prep started.`); } }
+class RiderNotifier { update(order) { if (order.status === "PAID") console.log(`    [Rider Notifier] Order #${order.id} ready for pickup assignment.`); } }
 
 const ordersDB = new Map();
 
@@ -105,7 +105,7 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 // UC1 & UC2: Place Order (Protected)
 app.post('/api/order', requireApiKey, (req, res) => {
     const { itemId, basePrice, promoCode, rainSurcharge } = req.body;
-    console.log(`\n--- 🟢 NEW ORDER REQUEST (Authorized via API Key) ---`);
+    console.log(`\n---  NEW ORDER REQUEST (Authorized via API Key) ---`);
     
     let priceEngine = new BasePrice(basePrice);
     if (promoCode === "SAVE10") priceEngine = new PromoDecorator(priceEngine, 10);
@@ -124,7 +124,7 @@ app.post('/api/order', requireApiKey, (req, res) => {
     };
     
     ordersDB.set(orderId, order);
-    console.log(`   💰 [Decorator Pattern] Base: $${basePrice} -> Final Fare: $${finalAmount.toFixed(2)}`);
+    console.log(`    [Decorator Pattern] Base: $${basePrice} -> Final Fare: $${finalAmount.toFixed(2)}`);
     
     res.status(201).json({ message: "Order created successfully", orderId, totalAmount: finalAmount, status: order.status });
 });
@@ -135,14 +135,14 @@ app.post('/api/pay', requireApiKey, (req, res) => {
     const order = ordersDB.get(orderId);
     
     if (!order) return res.status(404).json({ error: "Order not found" });
-    console.log(`\n--- 🔵 PROCESSING PAYMENT FOR #${orderId} ---`);
+    console.log(`\n---  PROCESSING PAYMENT FOR #${orderId} ---`);
     
     const strategy = PaymentFactory.createPayment(paymentMethod, { walletBalance });
     const success = strategy.pay(order.totalAmount);
     
     order.status = success ? "PAID" : "FAILED";
     
-    console.log(`   📢 [Observer Pattern] Broadcasting state change to subscribers:`);
+    console.log(`    [Observer Pattern] Broadcasting state change to subscribers:`);
     order.observers.forEach(obs => obs.update(order));
     
     if (success) {
@@ -158,7 +158,7 @@ app.post('/api/cancel', requireApiKey, (req, res) => {
     const order = ordersDB.get(orderId);
     if (!order) return res.status(404).json({ error: "Order not found" });
     
-    console.log(`\n--- 🔴 CANCELLING ORDER #${orderId} ---`);
+    console.log(`\n---  CANCELLING ORDER #${orderId} ---`);
     order.status = "CANCELLED_REFUNDED";
     order.observers.forEach(obs => obs.update(order));
     
@@ -167,7 +167,7 @@ app.post('/api/cancel', requireApiKey, (req, res) => {
 
 app.listen(PORT, () => {
     console.log(`\n====================================================================`);
-    console.log(`🚀 Foodpanda Full-Stack System running on http://localhost:${PORT}`);
-    console.log(`🔑 Security Enforcement: x-api-key header required`);
+    console.log(` Foodpanda Full-Stack System running on http://localhost:${PORT}`);
+    console.log(` Security Enforcement: x-api-key header required`);
     console.log(`====================================================================\n`);
 });
